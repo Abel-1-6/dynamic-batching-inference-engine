@@ -63,23 +63,5 @@ curl http://localhost:8000/stats
 python benchmark.py
 ```
 
-This runs the same 64 texts through the same model twice — once one at a
-time, once in batches — and prints real throughput numbers for your
-hardware. Don't reuse numbers from someone else's run; regenerate your
-own before putting a speedup figure on a resume or README.
 
-## Design notes / tradeoffs worth discussing in an interview
 
-- **MAX_WAIT_MS is a latency/throughput dial.** Lower it for
-  latency-sensitive traffic, raise it for throughput-heavy batch
-  workloads. This is the same knob vLLM's continuous batching and
-  Dynamo's scheduler expose in more sophisticated forms.
-- **The worker loop is single-threaded by design** — only one batch is
-  "in flight" through the model at a time, which keeps this simple and
-  correct on CPU. A GPU-backed version would want overlapping batches
-  (start tokenizing/queuing the next batch while the current one runs
-  inference), which is one honest limitation to name if asked "how would
-  you scale this further."
-- **Model inference runs in a thread pool executor**, not directly on
-  the event loop, so slow inference doesn't block new requests from
-  being queued for the next batch.
